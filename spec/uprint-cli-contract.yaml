@@ -450,7 +450,8 @@ commands:
             minimum: 0
       warnings: []
     behavior:
-      excludePrinterNamePattern: "\\(redirected"
+      includesRedirectedPrinters: true
+      redirectedPrinterNamePattern: "\\(redirected"
       universalPrintDriverPattern: Universal Print
     errors:
       - INVALID_ARGUMENT

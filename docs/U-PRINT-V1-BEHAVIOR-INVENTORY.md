@@ -105,7 +105,8 @@ Data has `printers` and `count`. Each printer has:
 - `status`
 - `isUP`
 
-The command removes redirected RDP printers. `--universal-only` and `-u`
+The command lists Remote Desktop redirected printers. Their names end with
+`(redirected <n>)`, and human output tags them `[RDP]`. `--universal-only` and `-u`
 select only Universal Print printers
 (`src/commands/Get-UPrintPrinters.ps1:9-26`).
 

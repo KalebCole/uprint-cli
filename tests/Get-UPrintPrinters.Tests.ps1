@@ -35,6 +35,30 @@ Describe 'Get-UPrintPrinters' {
         }
     }
 
+    Context 'when Remote Desktop redirects client printers' {
+        BeforeAll {
+            Mock Get-Printer {
+                return @(
+                    [PSCustomObject]@{ Name = 'B41-1539 (redirected 2)'; Type = 'Local'; DriverName = 'Remote Desktop Easy Print'; PrinterStatus = 'Normal' },
+                    [PSCustomObject]@{ Name = 'Microsoft Print to PDF'; Type = 'Local'; DriverName = 'Microsoft Print To PDF'; PrinterStatus = 'Normal' }
+                )
+            }
+        }
+
+        It 'lists redirected printers without changing the printer shape' {
+            $result = Get-UPrintPrinters -Json | ConvertFrom-Json
+            $result.data.count | Should -Be 2
+            $redirected = $result.data.printers | Where-Object name -eq 'B41-1539 (redirected 2)'
+            $redirected | Should -Not -BeNullOrEmpty
+            @($redirected.PSObject.Properties.Name | Sort-Object) |
+                Should -Be @('driver', 'isUP', 'name', 'status', 'type')
+        }
+
+        It 'tags redirected printers in human output' {
+            Get-UPrintPrinters | Should -Match 'B41-1539 \(redirected 2\) \[RDP\]'
+        }
+    }
+
     Context 'when no printers found' {
         BeforeAll {
             Mock Get-Printer { return @() }
