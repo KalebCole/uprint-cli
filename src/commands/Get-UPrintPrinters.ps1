@@ -13,15 +13,14 @@ function Get-UPrintPrinters {
                 driver     = $_.DriverName
                 status     = $_.PrinterStatus.ToString()
                 isUP       = ($_.DriverName -match 'Universal Print')
+                # Remote Desktop redirects a client printer into the session as "<name> (redirected <n>)".
+                redirected = ($_.Name -match '\(redirected')
             }
         }
 
         if ($UniversalOnly) {
             $printers = $printers | Where-Object { $_.isUP }
         }
-
-        # Filter out RDP redirected duplicates
-        $printers = $printers | Where-Object { $_.name -notmatch '\(redirected' }
 
         $data = @{ printers = @($printers); count = @($printers).Count }
 
@@ -33,7 +32,8 @@ function Get-UPrintPrinters {
         $lines = @("Universal Print Printers:", "")
         foreach ($p in $printers) {
             $upTag = if ($p.isUP) { ' [UP]' } else { '' }
-            $lines += "  $($p.name)$upTag — $($p.status) ($($p.driver))"
+            $rdpTag = if ($p.redirected) { ' [RDP]' } else { '' }
+            $lines += "  $($p.name)$upTag$rdpTag — $($p.status) ($($p.driver))"
         }
         $lines += ""
         $lines += "Total: $(@($printers).Count) printer(s)"

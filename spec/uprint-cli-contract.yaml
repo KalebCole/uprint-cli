@@ -433,6 +433,7 @@ commands:
                 - driver
                 - status
                 - isUP
+                - redirected
               additionalProperties: false
               properties:
                 name:
@@ -445,12 +446,15 @@ commands:
                   type: string
                 isUP:
                   type: boolean
+                redirected:
+                  type: boolean
+                  meaning: Remote Desktop redirected this client printer into the session.
           count:
             type: integer
             minimum: 0
       warnings: []
     behavior:
-      excludePrinterNamePattern: "\\(redirected"
+      redirectedPrinterNamePattern: "\\(redirected"
       universalPrintDriverPattern: Universal Print
     errors:
       - INVALID_ARGUMENT
