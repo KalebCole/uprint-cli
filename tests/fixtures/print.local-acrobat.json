@@ -11,5 +11,8 @@
     "duplex": false,
     "status": "submitted",
     "engine": "Acrobat"
-  }
+  },
+  "warnings": [
+    "Acrobat cannot apply copies, duplex, or color; the printer defaults apply. Run scripts/install-sumatra.ps1 to install SumatraPDF."
+  ]
 }

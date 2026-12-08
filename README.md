@@ -110,6 +110,11 @@ U-Print selects the first available print engine in this order:
 3. Adobe Acrobat
 4. Windows `PrintTo`
 
+Only SumatraPDF applies `--copies`, `--duplex`, and `--color`/`--mono`. U-Print
+always sends all three settings to SumatraPDF, so the printer defaults do not
+apply. Acrobat and `PrintTo` use the printer defaults, and the result has a
+warning. Run `scripts\install-sumatra.ps1` to install SumatraPDF.
+
 A successful command means that U-Print observed no submission error. It does
 not confirm that paper came out.
 

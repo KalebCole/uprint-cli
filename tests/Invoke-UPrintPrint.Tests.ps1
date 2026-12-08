@@ -24,6 +24,25 @@ Describe 'Invoke-UPrintPrint' {
         }
     }
 
+    Context 'when SumatraPDF prints with explicit settings' {
+        BeforeAll {
+            Mock Test-Path { $true }
+            Mock Resolve-Path { [PSCustomObject]@{ Path = 'C:\test\sign.pdf' } }
+            Mock Get-Printer { [PSCustomObject]@{ Name = 'B41-1539 (redirected 2)'; PrinterStatus = 'Normal'; DriverName = 'Remote Desktop Easy Print' } }
+            Mock Start-Process { }
+        }
+
+        It 'passes copies, simplex, and color so printer defaults do not apply' {
+            Invoke-UPrintPrint -FilePath 'C:\test\sign.pdf' -PrinterName 'B41-1539 (redirected 2)' -Copies 4 -Json | Out-Null
+            Should -Invoke Start-Process -Times 1 -ParameterFilter { $ArgumentList -match '-print-settings "4x,simplex,color"' }
+        }
+
+        It 'passes duplexlong and monochrome when requested' {
+            Invoke-UPrintPrint -FilePath 'C:\test\sign.pdf' -PrinterName 'B41-1539 (redirected 2)' -Duplex -ColorMode Mono -Json | Out-Null
+            Should -Invoke Start-Process -Times 1 -ParameterFilter { $ArgumentList -match '-print-settings "1x,duplexlong,monochrome"' }
+        }
+    }
+
     Context 'when file does not exist' {
         BeforeAll {
             Mock Test-Path { $false } -ParameterFilter { $Path -eq 'C:\missing.pdf' }
@@ -48,6 +67,12 @@ Describe 'Invoke-UPrintPrint' {
             $result = Invoke-UPrintPrint -FilePath 'C:\test\doc.txt' -PrinterName 'LocalPrinter' -Json | ConvertFrom-Json
             $result.data.status | Should -Be 'submitted'
             $result.warnings.Count | Should -Be 0
+        }
+
+        It 'shows the printer-defaults warning in human output when SumatraPDF is absent' {
+            Mock Test-Path { $false } -ParameterFilter { $Path -match 'SumatraPDF|Acrobat' }
+            Invoke-UPrintPrint -FilePath 'C:\test\doc.txt' -PrinterName 'LocalPrinter' |
+                Should -Match 'Warning: PrintTo cannot apply copies, duplex, or color'
         }
     }
 }

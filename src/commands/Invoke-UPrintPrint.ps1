@@ -34,11 +34,13 @@ function Invoke-UPrintPrint {
         if (Test-Path $sumatraPath) {
             # Tier 1: SumatraPDF — fully silent, explicit printer, auto-closes
             $engine = 'SumatraPDF'
-            $sumatraArgs = "-print-to `"$PrinterName`""
-            if ($Copies -gt 1) {
-                $sumatraArgs += " -print-settings `"${Copies}x`""
-            }
-            $sumatraArgs += " -silent `"$absPath`""
+            # Set every option so the printer's defaults (often duplex and mono) do not apply.
+            $printSettings = @(
+                "${Copies}x"
+                if ($Duplex) { 'duplexlong' } else { 'simplex' }
+                if ($ColorMode -eq 'Mono') { 'monochrome' } else { 'color' }
+            ) -join ','
+            $sumatraArgs = "-print-to `"$PrinterName`" -print-settings `"$printSettings`" -silent `"$absPath`""
             Start-Process -FilePath $sumatraPath -ArgumentList $sumatraArgs -WindowStyle Hidden -Wait
         }
         elseif (Test-Path $acrobatPath) {
@@ -68,6 +70,9 @@ function Invoke-UPrintPrint {
         }
 
         $warnings = @()
+        if ($engine -ne 'SumatraPDF') {
+            $warnings += "${engine} cannot apply copies, duplex, or color; the printer defaults apply. Run scripts/install-sumatra.ps1 to install SumatraPDF."
+        }
         if ($isUP) {
             $warnings += "Universal Print: job held in cloud until badge release at printer"
         }
@@ -77,7 +82,8 @@ function Invoke-UPrintPrint {
         }
 
         $releaseMsg = if ($isUP) { "`n  Badge at $PrinterName to release." } else { '' }
-        return "Job submitted to $PrinterName via $engine ($Copies copies, $ColorMode).$releaseMsg"
+        $settingsMsg = if ($engine -ne 'SumatraPDF') { "`n  Warning: $($warnings[0])" } else { '' }
+        return "Job submitted to $PrinterName via $engine ($Copies copies, $ColorMode).$settingsMsg$releaseMsg"
     }
     catch {
         $err = New-UPrintError -Code 'PRINT_FAILED' -Message $_.Exception.Message -Suggestion "Run 'uprint status --printer $PrinterName' to check"
