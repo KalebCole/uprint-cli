@@ -580,6 +580,9 @@ commands:
               - Acrobat
               - PrintTo
       warnings:
+        - id: print-settings-not-applied
+          condition: data.engine != SumatraPDF
+          message: "<engine> cannot apply copies, duplex, or color; the printer defaults apply. Run scripts/install-sumatra.ps1 to install SumatraPDF."
         - id: universal-print-release
           condition: data.status == submitted_to_cloud
           message: "Universal Print: job held in cloud until badge release at printer"

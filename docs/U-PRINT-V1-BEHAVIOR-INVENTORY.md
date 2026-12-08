@@ -228,8 +228,10 @@ The print-engine order is:
 3. Acrobat
 4. Windows `PrintTo`
 
-The order and current option processing must not change
-(`src/commands/Invoke-UPrintPrint.ps1:27-56`).
+The order must not change
+(`src/commands/Invoke-UPrintPrint.ps1:27-56`). SumatraPDF always receives
+`-print-settings "<copies>x,<simplex|duplexlong>,<color|monochrome>"`. Acrobat
+and `PrintTo` cannot apply these options and add a warning.
 
 ## Side effects and safeguards
 

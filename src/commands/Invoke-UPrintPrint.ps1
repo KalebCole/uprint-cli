@@ -34,11 +34,13 @@ function Invoke-UPrintPrint {
         if (Test-Path $sumatraPath) {
             # Tier 1: SumatraPDF — fully silent, explicit printer, auto-closes
             $engine = 'SumatraPDF'
-            $sumatraArgs = "-print-to `"$PrinterName`""
-            if ($Copies -gt 1) {
-                $sumatraArgs += " -print-settings `"${Copies}x`""
-            }
-            $sumatraArgs += " -silent `"$absPath`""
+            # Set every option so the printer's defaults (often duplex and mono) do not apply.
+            $printSettings = @(
+                "${Copies}x"
+                if ($Duplex) { 'duplexlong' } else { 'simplex' }
+                if ($ColorMode -eq 'Mono') { 'monochrome' } else { 'color' }
+            ) -join ','
+            $sumatraArgs = "-print-to `"$PrinterName`" -print-settings `"$printSettings`" -silent `"$absPath`""
             Start-Process -FilePath $sumatraPath -ArgumentList $sumatraArgs -WindowStyle Hidden -Wait
         }
         elseif (Test-Path $acrobatPath) {
@@ -68,6 +70,9 @@ function Invoke-UPrintPrint {
         }
 
         $warnings = @()
+        if ($engine -ne 'SumatraPDF') {
+            $warnings += "${engine} cannot apply copies, duplex, or color; the printer defaults apply. Run scripts/install-sumatra.ps1 to install SumatraPDF."
+        }
         if ($isUP) {
             $warnings += "Universal Print: job held in cloud until badge release at printer"
         }
