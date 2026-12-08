@@ -45,11 +45,13 @@ Describe 'Get-UPrintPrinters' {
             }
         }
 
-        It 'lists redirected printers and marks them' {
+        It 'lists redirected printers without changing the printer shape' {
             $result = Get-UPrintPrinters -Json | ConvertFrom-Json
             $result.data.count | Should -Be 2
-            ($result.data.printers | Where-Object name -eq 'B41-1539 (redirected 2)').redirected | Should -Be $true
-            ($result.data.printers | Where-Object name -eq 'Microsoft Print to PDF').redirected | Should -Be $false
+            $redirected = $result.data.printers | Where-Object name -eq 'B41-1539 (redirected 2)'
+            $redirected | Should -Not -BeNullOrEmpty
+            @($redirected.PSObject.Properties.Name | Sort-Object) |
+                Should -Be @('driver', 'isUP', 'name', 'status', 'type')
         }
 
         It 'tags redirected printers in human output' {

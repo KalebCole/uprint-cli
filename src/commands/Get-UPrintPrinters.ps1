@@ -13,8 +13,6 @@ function Get-UPrintPrinters {
                 driver     = $_.DriverName
                 status     = $_.PrinterStatus.ToString()
                 isUP       = ($_.DriverName -match 'Universal Print')
-                # Remote Desktop redirects a client printer into the session as "<name> (redirected <n>)".
-                redirected = ($_.Name -match '\(redirected')
             }
         }
 
@@ -32,7 +30,8 @@ function Get-UPrintPrinters {
         $lines = @("Universal Print Printers:", "")
         foreach ($p in $printers) {
             $upTag = if ($p.isUP) { ' [UP]' } else { '' }
-            $rdpTag = if ($p.redirected) { ' [RDP]' } else { '' }
+            # Remote Desktop names a client printer "<name> (redirected <n>)".
+            $rdpTag = if ($p.name -match '\(redirected') { ' [RDP]' } else { '' }
             $lines += "  $($p.name)$upTag$rdpTag — $($p.status) ($($p.driver))"
         }
         $lines += ""

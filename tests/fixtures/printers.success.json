@@ -10,16 +10,14 @@
         "type": "Local",
         "driver": "Universal Print Class Driver",
         "status": "Normal",
-        "isUP": true,
-        "redirected": false
+        "isUP": true
       },
       {
         "name": "Local Printer",
         "type": "Local",
         "driver": "Contoso Laser",
         "status": "Normal",
-        "isUP": false,
-        "redirected": false
+        "isUP": false
       }
     ],
     "count": 2

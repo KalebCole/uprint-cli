@@ -10,8 +10,7 @@
         "type": "Local",
         "driver": "Universal Print Class Driver",
         "status": "Normal",
-        "isUP": true,
-        "redirected": false
+        "isUP": true
       }
     ],
     "count": 1
