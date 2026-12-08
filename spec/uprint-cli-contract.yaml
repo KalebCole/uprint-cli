@@ -798,9 +798,9 @@ printSubmission:
       appliedOptions:
         - printer
         - copies
-      reportedOnlyOptions:
         - color
         - duplex
+      reportedOnlyOptions: []
     Acrobat:
       executable: "C:\\Program Files\\Adobe\\Acrobat DC\\Acrobat\\Acrobat.exe"
       appliedOptions:

@@ -68,5 +68,11 @@ Describe 'Invoke-UPrintPrint' {
             $result.data.status | Should -Be 'submitted'
             $result.warnings.Count | Should -Be 0
         }
+
+        It 'shows the printer-defaults warning in human output when SumatraPDF is absent' {
+            Mock Test-Path { $false } -ParameterFilter { $Path -match 'SumatraPDF|Acrobat' }
+            Invoke-UPrintPrint -FilePath 'C:\test\doc.txt' -PrinterName 'LocalPrinter' |
+                Should -Match 'Warning: PrintTo cannot apply copies, duplex, or color'
+        }
     }
 }

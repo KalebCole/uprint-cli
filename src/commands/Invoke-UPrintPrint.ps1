@@ -82,7 +82,8 @@ function Invoke-UPrintPrint {
         }
 
         $releaseMsg = if ($isUP) { "`n  Badge at $PrinterName to release." } else { '' }
-        return "Job submitted to $PrinterName via $engine ($Copies copies, $ColorMode).$releaseMsg"
+        $settingsMsg = if ($engine -ne 'SumatraPDF') { "`n  Warning: $($warnings[0])" } else { '' }
+        return "Job submitted to $PrinterName via $engine ($Copies copies, $ColorMode).$settingsMsg$releaseMsg"
     }
     catch {
         $err = New-UPrintError -Code 'PRINT_FAILED' -Message $_.Exception.Message -Suggestion "Run 'uprint status --printer $PrinterName' to check"
